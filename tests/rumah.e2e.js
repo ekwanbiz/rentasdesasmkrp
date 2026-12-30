@@ -29,6 +29,11 @@ const R=['Syahbandar','Panglima','Laksamana','Temenggung','Bendahara'],url='file
     (async()=>{const p=await buka({'mdr-smkrp-peserta4':[{id:'L1-001',nama:'Murid Uji',kelas:'1 Amanah',rumah:'Merah',kat:'L1'}],'mdr-smkrp-v4':{starts:{L1:Date.now()-60000},fin:{'L1-001':Date.now()},log:['L1-001'],by:{},sb:{},dq:{},adj:[{r:'Biru',m:3,w:'uji',t:1}]}});
       const d=await p.evaluate(()=>[localStorage.getItem('mdr-smkrp-peserta5'),localStorage.getItem('mdr-smkrp-v5'),localStorage.getItem('mdr-smkrp-v4')]);
       ok(/Temenggung/.test(d[0])&&/Bendahara/.test(d[1])&&/L1-001/.test(d[1])&&!!d[2],'senarai sendiri dari versi lama dipindah ke nama rumah baharu')})(),
+    (async()=>{const n=Date.now(),p=await buka({'mdr-smkrp-pubr':true,'mdr-smkrp-5rumah':1,'mdr-smkrp-v5':{starts:{L1:n-900000},fin:{'L1-001':n-100000,'L1-002':n-90000},log:['L1-002','L1-001'],by:{},sb:{},dq:{},adj:[]}});
+      await p.click('.role[data-role=pelawat]');await p.waitForTimeout(200);const lihat=()=>p.locator('main').innerText();
+      const a=await lihat();await gambar(p,'pelawat-utama');await p.click('nav button[data-tab=keputusan]');await p.waitForTimeout(200);const b=await lihat();await gambar(p,'pelawat-ranking');
+      ok(!/\bmata\b|Kedudukan rumah/i.test(a+b),'pelawat tidak nampak mata atau kedudukan rumah, walaupun tetapan lama didedahkan');ok(/Lelaki Tingkatan 1/.test(b),'pelawat masih nampak keputusan individu');
+      await p.locator('#rOut').getByText(/Lelaki Tingkatan 1/).first().click();await p.waitForTimeout(200);await gambar(p,'pelawat-indiv');ok(!/\d+ mata\b/i.test(await p.locator('body').innerText()),'tiada mata dalam butiran individu pelawat')})(),
     (async()=>{const p=await buka({'mdr-smkrp-v4':{starts:{L1:1},fin:{'L1-001':2},log:['L1-001'],by:{},sb:{},dq:{},adj:[]}});
       ok(await p.evaluate(()=>!localStorage.getItem('mdr-smkrp-v5')&&!!localStorage.getItem('mdr-smkrp-v4')),'rekod ujian lama tidak bercampur dengan murid contoh baharu')})()]);
   ok(!er.length,'tiada ralat skrip '+er.join('; '));await br.close();

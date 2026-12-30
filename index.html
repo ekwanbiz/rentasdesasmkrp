@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RP Merentas Desa</title>
-<meta name="claude:search" content="Aplikasi rekod merentas desa sekolah. Guru pelepas memulakan jam setiap kategori, urus setia mengimbas kod QR pada bib murid di garisan penamat untuk merekod masa dan kedudukan, pelawat melihat keputusan rumah sukan, dan admin mengurus tetapan. Latar putih, bahagian atas biru gelap dengan jalur kuning, logo lencana sekolah dan tulisan RP Merentas Desa.">
+<meta name="claude:search" content="Aplikasi rekod merentas desa sekolah. Guru pelepas memulakan jam setiap kategori, urus setia mengimbas kod QR pada bib murid di garisan penamat untuk merekod masa dan kedudukan, pelawat melihat keputusan individupelawat melihat keputusan rumah sukan, dan admin mengurus tetapan. Latar putih, bahagian atas biru gelap dengan jalur kuning, logo lencana sekolah dan tulisan RP Merentas Desa.">
 <meta name="theme-color" content="#1C3664">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="ikon/favicon-48.png">
@@ -562,11 +562,6 @@ nav .sc .ring{width:58px;height:58px;margin-top:-28px;background:var(--kng);colo
       <div class="g2"><label class="f">Had masa (minit)<input id="cHad" type="number" min="1"></label><label class="f">Mata sumbangan<input id="cSumb" type="number" min="0"></label></div>
       <button class="btn p">Simpan tetapan</button>
     </form></details>
-    <details class="card"><summary><span class="t"><h3>Paparan pelawat</h3><span id="pubSum"></span></span></summary>
-    <div class="bd">
-      <p class="s mut">Pelawat sentiasa boleh lihat keputusan Individu. Kedudukan dan mata rumah sukan disorok daripada pelawat sehingga admin dedahkan, supaya mata boleh disemak dan dibetulkan dahulu.</p>
-      <button class="btn p" id="pubBtn"></button>
-    </div></details>
     <button class="btn w" data-view="keputusan">Lihat kedudukan rumah</button>
   </div>
   <div class="ap" data-ap="akses" hidden>
@@ -655,7 +650,8 @@ const RUMAH={Syahbandar:'var(--ungu)',Panglima:'var(--kuning)',Laksamana:'var(--
 const WARNA={Ungu:'Syahbandar',Kuning:'Panglima',Hijau:'Laksamana',Merah:'Temenggung',Biru:'Bendahara'};
 const KAT={};for(const j of ['L','P'])for(let t=1;t<=5;t++)KAT[j+t]={n:(j==='L'?'Lelaki':'Perempuan')+' Tingkatan '+t};
 const KORDER=['L1','P1','L2','P2','L3','P3','L4','P4','L5','P5'];
-const pubR=()=>LS.get('mdr-smkrp-pubr')===true;const seeRumah=()=>role!=='pelawat'||pubR();
+// Pelawat tidak pernah nampak kedudukan atau mata rumah sukan (keputusan wan).
+const seeRumah=()=>role!=='pelawat';
 let cfg=LS.get('mdr-smkrp-cfg2');if(!cfg||!Array.isArray(cfg.top))cfg={top:[10,9,8,7,6,5,4,3,2,1],had:30,sumb:1};
 
 // Data contoh: 5 tingkatan x 3 kelas (Amanah, Bestari, Cemerlang) x 30-35 murid, dijana tetap (seed) supaya sama setiap kali dibuka.
@@ -1025,7 +1021,6 @@ function renderLog(){const f=LOGF[logF],L=audit.filter(x=>!f||f.includes(x.a));
 $('#logCopy').onclick=async()=>{const rows=[['Tarikh','Masa','Tindakan','Butiran','Oleh']].concat(audit.map(x=>{const d=new Date(x.t);return [d.toLocaleDateString('ms-MY'),d.toLocaleTimeString('ms-MY'),x.a,x.d,x.w]}));
   const csv=rows.map(r=>r.map(v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(',')).join('\n');
   try{await navigator.clipboard.writeText(csv);toast('Log disalin.')}catch(e){toast('Tidak dapat menyalin di pelayar ini.')}};
-$('#pubBtn').onclick=()=>{const v=!pubR();LS.set('mdr-smkrp-pubr',v);logA('Tetapan',v?'kedudukan rumah didedahkan kepada pelawat':'kedudukan rumah disorok daripada pelawat');renderA();toast(v?'Kedudukan rumah kini boleh dilihat pelawat':'Kedudukan rumah disorok daripada pelawat')};
 /* ---------- Pengurus rumah ---------- */
 let rg='kelas';
 $$('#rgSeg button').forEach(b=>b.onclick=()=>{rg=b.dataset.g;$$('#rgSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderRumah()});
@@ -1266,7 +1261,7 @@ function renderNoti(){const n=getN(),box=$('#notiBox');if(!n.length){box.hidden=
     saveStuds();setSt(i,'tolak');logA('Murid',`tolak ${x.a} ${s.id} ${s.nama} (${x.a==='buang'?'murid dipulihkan':'murid dibuang semula'})`);renderA();toast(x.a==='buang'?s.nama+' dipulihkan':x.a==='pukal'?x.n+' murid dibuang semula':'Tambahan '+s.nama+' dibatalkan')})}
 function renderA(){renderNoti();{const ks=LS.get('mdr-smkrp-rmk')||{};$('#rmkSum').textContent=Object.keys(ks).length+'/'+Object.keys(RUMAH).length+' rumah ditetapkan';
   if(!$('#rmkIn').childElementCount)$('#rmkIn').innerHTML=Object.keys(RUMAH).map(r=>`<label class="f"><span><span class="dot" style="background:${RUMAH[r]}"></span> Rumah ${r}</span><input id="rmk-${r}" inputmode="numeric" maxlength="6" autocomplete="off"></label>`).join('');
-  Object.keys(RUMAH).forEach(r=>{$('#rmk-'+r).value='';$('#rmk-'+r).placeholder=ks[r]?'Sudah ditetapkan':'6 nombor'})}renderLog();{const v=pubR();$('#pubSum').textContent=v?'Rumah sukan: didedahkan':'Rumah sukan: disorok';$('#pubBtn').textContent=v?'Sorok semula kedudukan rumah':'Dedahkan kedudukan rumah kepada pelawat';$('#pubBtn').className=v?'btn':'btn p'}{const ib=LS.get('mdr-smkrp-ib');$('#ibSum').textContent=ib?'Sudah ditetapkan':'Belum ditetapkan';$('#ibPw').placeholder=ib?'Taip kod baharu untuk tukar':''}
+  Object.keys(RUMAH).forEach(r=>{$('#rmk-'+r).value='';$('#rmk-'+r).placeholder=ks[r]?'Sudah ditetapkan':'6 nombor'})}renderLog();{const ib=LS.get('mdr-smkrp-ib');$('#ibSum').textContent=ib?'Sudah ditetapkan':'Belum ditetapkan';$('#ibPw').placeholder=ib?'Taip kod baharu untuk tukar':''}
   const a=getUs();$('#aId').value=a?a.id:'';$('#aPw').value='';$('#aPw').placeholder=a?'Biar kosong jika tidak tukar':'';
   $('#usSum').textContent=a?'ID: '+a.id:'Belum ditetapkan';
   const pl=getPl();$('#bPw').placeholder=pl?'Taip kod baharu untuk tukar':'';$('#plSum').textContent=pl?'Sudah ditetapkan':'Belum ditetapkan';
