@@ -25,7 +25,12 @@ function helaian(codes){const k=5,W=720,H=960,p=new PNG({width:W,height:H});p.da
   const url=`http://localhost:${srv.address().port}/`,masuk=async p=>{await p.goto(url);await p.click('.role[data-role=urus]');await p.locator('form:visible button').last().click()};
   const mulaL1=async p=>{await p.click('nav button[data-tab=pelepas]');await p.getByRole('button',{name:'Log masuk pelepas'}).click();await p.locator('input[aria-label="Kod pelepas"]').fill('123456');await p.keyboard.press('Enter');await p.waitForTimeout(400);await p.locator('#tab-pelepas').getByText(/Lelaki Tingkatan 1/).first().click();await p.waitForTimeout(300);await p.getByRole('button',{name:/^Mula/}).last().click();await p.waitForTimeout(1500)};
   const {br,p,er}=await buka(v);await masuk(p);
-  await p.click('nav button[data-tab=scanner]');await p.click('#camBtn');
+  await p.click('nav button[data-tab=scanner]');
+  ok(!await p.locator('input[type=file]:visible, #photo').count()&&!/Ambil gambar/.test(await p.content()),'tiada pilihan Ambil gambar');ok(await p.locator('#bibIn').isVisible(),'kotak nombor bib masih ada');
+  await p.screenshot({path:path.join(TMP,'scanner.png')});
+  await p.evaluate(()=>{const m=navigator.mediaDevices;window.__g=m.getUserMedia;m.getUserMedia=()=>Promise.reject(new Error('disekat'))});await p.click('#camBtn');
+  await p.waitForTimeout(200);ok(await p.locator('#camBtn').isVisible()&&/Benarkan kamera/.test(await p.locator('#camTxt').innerText()),'kamera disekat: butang kekal untuk cuba lagi');
+  await p.evaluate(()=>{navigator.mediaDevices.getUserMedia=window.__g});await p.click('#camBtn');
   await p.waitForFunction(()=>/belum bermula/.test(document.body.innerText),null,{timeout:15000});ok(true,'QR dibaca; kategori belum Mula ditolak dengan mesej');
   await mulaL1(p);
   const sebelum=await p.evaluate(()=>window.__cam);

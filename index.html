@@ -474,7 +474,6 @@ nav .sc .ring{width:58px;height:58px;margin-top:-28px;background:var(--kng);colo
       <p class="s mut" id="camTxt">Boleh imbas banyak bib serentak. Bunyi bip bermaksud direkod.</p>
       <div class="acts">
         <button class="btn p lg" id="camBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Buka kamera</button>
-        <label class="btn lg" style="cursor:pointer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="M20 15l-5-5-9 9.5"/></svg>Ambil gambar QR<input type="file" accept="image/*" capture="environment" id="photo" hidden></label>
       </div>
     </div>
     <div class="out" id="res" hidden></div>
@@ -902,16 +901,13 @@ async function startCam(){
   bukaBunyi();lihat.clear();
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}},audio:false});
     vid.srcObject=stream;await vid.play();vid.hidden=$('#frame').hidden=$('#stopBtn').hidden=false;$('#idle').hidden=true;$('#cam').classList.add('live-on');loop()}
-  catch(e){$('#camTxt').textContent='Kamera terus tidak dapat dibuka di sini. Guna Ambil gambar QR.';$('#camBtn').hidden=true}}
+  catch(e){$('#camTxt').textContent='Kamera tidak dapat dibuka. Benarkan kamera dalam tetapan telefon dan cuba lagi, atau taip nombor bib di bawah.'}}
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.hidden=$('#frame').hidden=$('#stopBtn').hidden=true;$('#idle').hidden=false;$('#cam').classList.remove('live-on')}
 async function loop(){if(!stream)return;
   // Kod yang masih di depan kamera tidak diulang; ia dikira semula selepas hilang 4 saat.
   if(vid.readyState>=2)try{const kod=await decode(vid,...nampak());if(!stream)return;const t=Date.now(),baru=kod.filter(k=>t-(lihat.get(k)||0)>4000);kod.forEach(k=>lihat.set(k,t));rekodSemua(baru)}catch(e){console.error(e)}
   setTimeout(()=>requestAnimationFrame(loop),180)}
 $('#camBtn').onclick=startCam;$('#stopBtn').onclick=stopCam;
-$('#photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  try{const img=await createImageBitmap(f);const c=await decode(img,0,0,img.width,img.height);c.length?rekodSemua(c):toast('QR tidak dijumpai. Cuba dekatkan kamera.')}catch(err){toast('Gambar tidak dapat dibaca.')}
-  e.target.value=''};
 
 /* ---------- Peserta ---------- */
 let gBy='kelas',tF='';
