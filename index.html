@@ -391,6 +391,16 @@ nav .sc .ring{width:58px;height:58px;margin-top:-28px;background:var(--kng);colo
 @media(max-width:600px){#printArea .ptb{flex-wrap:wrap}#printArea .ptb .tx{flex:1 1 100%}#printArea .ptb .btn{flex:1}}
 .cam .frame{left:12px;right:12px;top:12px;bottom:12px;width:auto;aspect-ratio:auto;transform:none;box-shadow:none}
 .out ul{margin:6px 0 0;padding:0;list-style:none;font-size:14px;max-height:150px;overflow:auto}.out li{padding:3px 0}
+.ckf{padding:16px;display:flex;flex-direction:column;gap:12px}
+.ck{display:flex;gap:12px;align-items:flex-start;min-height:44px;font-size:13px;color:var(--mut);cursor:pointer}.ck input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--pri)}.ck b{display:block;font-size:15px;font-weight:600;color:var(--ink)}
+.lap{width:210mm;background:#fff;color:#11151D;padding:10mm;font-size:9pt;line-height:1.3;font-variant-numeric:tabular-nums;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.lap .kp{display:flex;align-items:center;gap:4mm;border-bottom:.6mm solid #1C3664;padding-bottom:3mm;margin-bottom:4mm}.lap .kp img{height:15mm;width:auto}.lap .kp b{display:block;font-size:14pt;color:#1C3664}.lap .kp span{color:#465064}
+.lap h4{font-size:11pt;margin:5mm 0 1.5mm;color:#1C3664;break-after:avoid}.lap p{margin:0 0 2mm}.lap .ing{border:.3mm solid #A35F00;color:#7A4700;padding:2mm 3mm}
+.lap table{width:100%;border-collapse:collapse}.lap th{background:#1C3664;color:#fff;text-align:left;font-weight:600;padding:1.2mm 1.5mm}.lap td{border-bottom:.2mm solid #C9CFD9;padding:1mm 1.5mm;vertical-align:top}.lap tr{break-inside:avoid}.lap thead{display:table-header-group}
+.lap .n{text-align:right;white-space:nowrap}.lap .nw{white-space:nowrap}.lap .rw{display:inline-block;width:2.6mm;height:2.6mm;margin-right:1.2mm;vertical-align:-.2mm}
+.lap .tt{display:flex;gap:12mm;margin-top:14mm;break-inside:avoid}.lap .tt div{flex:1;border-top:.3mm solid #11151D;padding-top:1.5mm}
+@page laporan{size:A4 portrait;margin:11mm 10mm 14mm;@bottom-left{content:"Rekod Merentas Desa SMKRP";font:8pt sans-serif;color:#465064}@bottom-right{content:"Muka " counter(page) " / " counter(pages);font:8pt sans-serif;color:#465064}}
+@media print{.lap{page:laporan;width:auto;padding:0;margin:0}.lap+.lap{break-before:page}}
 </style>
 </head>
 <body>
@@ -514,7 +524,7 @@ nav .sc .ring{width:58px;height:58px;margin-top:-28px;background:var(--kng);colo
 <section id="tab-admin" hidden>
   <div class="card noti" id="notiBox" hidden></div>
   <div class="card lockbar" id="lockBar"></div>
-  <div class="seg aseg" id="aSeg"><button data-a="larian" aria-pressed="true">Larian</button><button data-a="murid" aria-pressed="false">Murid</button><button data-a="mata" aria-pressed="false">Mata</button><button data-a="akses" aria-pressed="false">Akses</button><button data-a="data" aria-pressed="false">Data</button></div>
+  <div class="seg aseg" id="aSeg"><button data-a="larian" aria-pressed="true">Larian</button><button data-a="murid" aria-pressed="false">Murid</button><button data-a="mata" aria-pressed="false">Mata</button><button data-a="akses" aria-pressed="false">Akses</button><button data-a="data" aria-pressed="false">Data</button><button data-a="cetak" aria-pressed="false">Cetak</button></div>
   <div class="ap" data-ap="larian">
     <div class="gh"><h3>Kategori</h3><span class="s mut" id="aKs"></span></div>
     <div class="card list" id="aKat"></div>
@@ -600,6 +610,17 @@ nav .sc .ring{width:58px;height:58px;margin-top:-28px;background:var(--kng);colo
     </div></details>
     <button class="btn w" id="copy">Salin keputusan (CSV)</button>
     <button class="btn d w" id="reset">Padam semua rekod masa</button>
+  </div>
+  <div class="ap" data-ap="cetak" hidden>
+    <form class="card ckf" id="ckF">
+      <h3>Cetak rekod lengkap</h3>
+      <label class="f">Kategori<select id="ckK"></select></label>
+      <label class="ck"><input type="checkbox" id="ck1" checked><span><b>Ringkasan</b>Kedudukan rumah, jumlah setiap kategori dan pelarasan mata</span></label>
+      <label class="ck"><input type="checkbox" id="ck2" checked><span><b>Keputusan penuh</b>Semua murid yang tamat, dengan masa dan mata</span></label>
+      <label class="ck"><input type="checkbox" id="ck3" checked><span><b>DNF dan DQ</b>Murid yang tidak tamat atau dibatalkan</span></label>
+      <label class="ck"><input type="checkbox" id="ck4"><span><b>Log aktiviti</b>Siapa buat apa dan bila</span></label>
+      <button class="btn p">Lihat dan cetak</button>
+    </form>
   </div>
 </section>
 </main>
@@ -1075,6 +1096,39 @@ function printBibs(list,title){const P=$('#printArea');
   $('#pClose').onclick=()=>{P.hidden=true;P.innerHTML='';document.body.style.overflow=''};
   $('#pPdf').onclick=()=>savePDF(list,title);
   $('#pGo').onclick=()=>{logA('Cetak bib',title+' ('+list.length+')');try{window.print()}catch(e){toast('Pelayar ini tidak benarkan cetak. Cuba selepas app dipasang di domain sendiri.')}}}
+/* ---------- Cetak rekod lengkap (admin) ---------- */
+$('#ckK').innerHTML='<option value="">Semua kategori</option>'+KORDER.map(k=>`<option value="${k}">${k} · ${KAT[k].n}</option>`).join('');
+function rekodHTML(ks,o){
+  const tarikh=t=>new Date(t).toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric'}),rm=r=>`<span class="rw" style="background:${RHEX[r]||'#888'}"></span>${esc(r)}`;
+  const jad=(kepala,baris)=>`<table><thead><tr>${kepala.map(([t,c])=>`<th${c?` class="${c}"`:''}>${t}</th>`).join('')}</tr></thead><tbody>${baris.map(b=>`<tr>${b.map((v,i)=>`<td${kepala[i][1]?` class="${kepala[i][1]}"`:''}>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const mula=Object.values(st.starts),hari=tarikh(mula.length?Math.min(...mula):now());
+  const kp=t=>`<div class="kp"><img src="${$('#lgHome img').src}" alt=""><div><b>${t}</b><span>Merentas Desa SMKRP · Tarikh larian ${hari} · Dicetak ${tarikh(now())}, ${hms(now())}</span></div></div>`;
+  const D={};for(const k of ks)D[k]={r:ranking(k),n:dnf(k),q:dqOf(k),s:stat(k),j:inKat(k).length};
+  const jalan=KORDER.filter(k=>stat(k)==='jalan'),out=[];
+  if(o.ring){const sum=f=>ks.reduce((a,k)=>a+f(D[k]),0);
+    out.push(kp('Ringkasan rekod')+(jalan.length?`<p class="ing"><b>Belum muktamad.</b> Masih berjalan semasa dicetak: ${jalan.join(', ')}.</p>`:'')+
+      `<h4>Kedudukan rumah sukan (semua kategori)</h4>`+jad([['Tempat','n'],['Rumah'],['Johan kategori','n'],['Dalam Top '+cfg.top.length,'n'],['Sumbangan','n'],['Jumlah mata','n']],houseTotals().map((h,i)=>[i+1,rm(h.r),h.emas,h.top,h.sumb,`<b>${h.mata}</b>`]))+
+      `<h4>Jumlah setiap kategori</h4>`+jad([['Kategori'],['Mula','nw'],['Status'],['Peserta','n'],['Tamat','n'],['DNF','n'],['DQ','n'],['Johan']],
+        [...ks.map(k=>{const d=D[k],w=d.r[0];return [`${k} · ${KAT[k].n}`,st.starts[k]?hms(st.starts[k]):'-',{belum:'Belum mula',jalan:'Berjalan',tutup:'Ditutup'}[d.s],d.j,d.r.length,d.n.length,d.q.length,w?`${esc(w.nama)} (${fmt(w.ms)})`:'-']}),
+        ...(ks.length>1?[['<b>Jumlah</b>','','',sum(d=>d.j),sum(d=>d.r.length),sum(d=>d.n.length),sum(d=>d.q.length),'']]:[])])+
+      (st.adj.length?`<h4>Pelarasan mata</h4>`+jad([['Masa','nw'],['Rumah','nw'],['Mata','n'],['Sebab']],st.adj.map(a=>[hms(a.t),rm(a.r),(a.m>0?'+':'')+a.m,esc(a.w)])):'')+
+      `<p style="margin-top:4mm">Had masa ${cfg.had} minit. Mata Top ${cfg.top.length}: ${cfg.top.join(', ')}. Mata sumbangan: ${cfg.sumb}.</p><div class="tt"><div>Disediakan oleh</div><div>Disahkan oleh</div></div>`)}
+  for(const k of ks){const d=D[k];if(d.s==='belum'&&!d.q.length)continue;let h='';
+    if(o.kep)h+=`<h4>Tamat (${d.r.length})</h4>`+(d.r.length?jad([['Tempat','n'],['Bib','nw'],['Nama'],['Kelas','nw'],['Rumah','nw'],['Waktu tiba','n'],['Masa larian','n'],['Mata','n'],['Diimbas oleh']],d.r.map(s=>[s.pos,esc(s.id),esc(s.nama),esc(s.kelas),rm(s.rumah),hms(st.fin[s.id]),fmt(s.ms),s.mata,esc(st.by[s.id]||'-')])):'<p>Tiada murid tamat.</p>');
+    if(o.dnf){const K=[['Bil.','n'],['Bib','nw'],['Nama'],['Kelas','nw'],['Rumah','nw']],baris=(s,i)=>[i+1,esc(s.id),esc(s.nama),esc(s.kelas),rm(s.rumah)];
+      if(d.q.length)h+=`<h4>DQ (${d.q.length})</h4>`+jad([...K,['Sebab']],d.q.map((s,i)=>[...baris(s,i),esc(st.dq[s.id])]));
+      if(d.s==='jalan')h+=`<p>Kategori masih berjalan. Senarai DNF keluar selepas had masa tamat.</p>`;
+      else if(d.n.length)h+=`<h4>DNF (${d.n.length})</h4>`+jad(K,d.n.map(baris))}
+    if(h)out.push(kp(`${k} · ${KAT[k].n}`)+`<p>Mula ${st.starts[k]?hms(st.starts[k]):'-'} · ${d.j} peserta · ${d.r.length} tamat · ${d.n.length} DNF · ${d.q.length} DQ</p>`+h)}
+  if(o.log)out.push(kp('Log aktiviti')+(audit.length?jad([['Tarikh dan masa','nw'],['Tindakan'],['Butiran'],['Oleh']],audit.map(x=>[tarikh(x.t)+', '+hms(x.t),esc(x.a),esc(x.d),esc(x.w)])):'<p>Tiada log.</p>'));
+  return out.map(x=>`<div class="lap">${x}</div>`).join('')}
+$('#ckF').onsubmit=e=>{e.preventDefault();const k=$('#ckK').value,h=rekodHTML(k?[k]:KORDER,{ring:$('#ck1').checked,kep:$('#ck2').checked,dnf:$('#ck3').checked,log:$('#ck4').checked});
+  if(!h)return toast('Tiada rekod untuk dicetak. Pilih isi lain, atau pastikan kategori sudah Mula.');
+  const P=$('#printArea');P.innerHTML=`<div class="ptb"><div class="tx"><b>Rekod ${k||'semua kategori'}</b><span class="s mut" id="ckN"></span></div><button class="btn" id="pClose">Tutup</button><button class="btn p" id="pGo">Cetak</button></div><div class="pages">${h}</div>`;
+  P.hidden=false;document.body.style.overflow='hidden';P.scrollTop=0;
+  const n=$$('#printArea .lap').reduce((a,x)=>{const b=x.getBoundingClientRect();return a+Math.max(1,Math.ceil((b.height/b.width*210-20)/272))},0);$('#ckN').textContent='Kira-kira '+n+' muka A4';
+  $('#pClose').onclick=()=>{P.hidden=true;P.innerHTML='';document.body.style.overflow=''};
+  $('#pGo').onclick=()=>{logA('Cetak rekod',(k||'semua kategori')+' · kira-kira '+n+' muka');const t=document.title;document.title='Rekod Merentas Desa SMKRP'+(k?' '+k:'');try{window.print()}catch(e){toast('Pelayar ini tidak benarkan cetak.')}document.title=t}};
 /* ---------- Muat naik pukal (pengurus) ---------- */
 function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
 const JK=v=>{v=String(v||'').trim().toUpperCase();return /^(L|LELAKI|M|MALE|LAKI)/.test(v)?'L':/^(P|PEREMPUAN|F|FEMALE|W)/.test(v)?'P':''};
