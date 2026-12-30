@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "scripts": { "test": "node tests/imbas-qr.e2e.js" },
+  "devDependencies": { "jsqr": "1.4.0", "playwright": "*", "pngjs": "^7.0.0", "qrcode-generator": "1.4.4" }
+}
