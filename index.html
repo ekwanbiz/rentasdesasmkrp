@@ -19,7 +19,7 @@
 --bg:#EEF1F6;--card:light-dark(#FFFFFF,#1B2029);--line:light-dark(#E4E6EB,#2C323D);
 --sky:light-dark(#EAF6FD,#132634);--pri2:#EEF1F6;
 --ok:#1F8A5B;--okbg:light-dark(#E6F5EE,#14281f);--bad:#C8382C;--badbg:light-dark(#FBEAE8,#3a1c19);--warn:#B07F00;
---merah:#D64545;--biru:#2F6FDB;--hijau:#2E9E62;--kuning:#E0A400;
+--merah:#D64545;--biru:#2F6FDB;--hijau:#2E9E62;--kuning:#E0A400;--ungu:#7B3FB5;
 --r:16px;--sh:0 1px 2px rgba(17,21,29,.05),0 4px 12px -6px rgba(17,21,29,.12);--hd:64px;--nv:64px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -541,8 +541,8 @@ nav .sc .ring{width:58px;height:58px;margin-top:-28px;background:var(--kng);colo
     </div></details>
     <details class="card"><summary><span class="t"><h3>Senarai peserta</h3><span id="pSum"></span></span></summary>
     <div class="bd">
-      <p class="s mut">Tampal dari Excel atau Google Sheets, satu murid satu baris: Bib, Nama, Kelas, Rumah, Kategori. Contoh: 001, Ali bin Abu, 1 Amanah, Merah, L1. ID QR dijana ikut kategori, jadi bib 001 dalam L1 menjadi L1-001.</p>
-      <textarea id="imp" rows="6" placeholder="001, Ali bin Abu, 1 Amanah, Merah, L1"></textarea>
+      <p class="s mut">Tampal dari Excel atau Google Sheets, satu murid satu baris: Bib, Nama, Kelas, Rumah, Kategori. Contoh: 001, Ali bin Abu, 1 Amanah, Temenggung, L1. ID QR dijana ikut kategori, jadi bib 001 dalam L1 menjadi L1-001.</p>
+      <textarea id="imp" rows="6" placeholder="001, Ali bin Abu, 1 Amanah, Temenggung, L1"></textarea>
       <div class="row"><button class="btn p" id="impBtn">Ganti senarai</button><button class="btn" id="sampleBtn">Guna data contoh</button><button class="btn d" id="emptyBtn">Kosongkan senarai</button></div>
     </div></details>
   </div>
@@ -651,13 +651,14 @@ const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
 const DEMO=true;
 
 /* ---------- Data asas ---------- */
-const RUMAH={Merah:'var(--merah)',Biru:'var(--biru)',Hijau:'var(--hijau)',Kuning:'var(--kuning)'};
+const RUMAH={Syahbandar:'var(--ungu)',Panglima:'var(--kuning)',Laksamana:'var(--hijau)',Temenggung:'var(--merah)',Bendahara:'var(--biru)'};
+const WARNA={Ungu:'Syahbandar',Kuning:'Panglima',Hijau:'Laksamana',Merah:'Temenggung',Biru:'Bendahara'};
 const KAT={};for(const j of ['L','P'])for(let t=1;t<=5;t++)KAT[j+t]={n:(j==='L'?'Lelaki':'Perempuan')+' Tingkatan '+t};
 const KORDER=['L1','P1','L2','P2','L3','P3','L4','P4','L5','P5'];
 const pubR=()=>LS.get('mdr-smkrp-pubr')===true;const seeRumah=()=>role!=='pelawat'||pubR();
 let cfg=LS.get('mdr-smkrp-cfg2');if(!cfg||!Array.isArray(cfg.top))cfg={top:[10,9,8,7,6,5,4,3,2,1],had:30,sumb:1};
 
-// Data contoh: 5 tingkatan x 17 kelas (A-Q) x 35-40 murid, dijana tetap (seed) supaya sama setiap kali dibuka.
+// Data contoh: 5 tingkatan x 3 kelas (Amanah, Bestari, Cemerlang) x 30-35 murid, dijana tetap (seed) supaya sama setiap kali dibuka.
 const SAMPLE=[];
 {let seed=20261216;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
   const pick=a=>a[Math.floor(rnd()*a.length)];
@@ -671,9 +672,18 @@ const SAMPLE=[];
   const nm=(j)=>{const x=rnd();if(x<.72)return j==='L'?pick(ML)+(rnd()<.6?' '+pick(ML2):'').replace(/ $/,'')+' bin '+pick(BAPA):pick(MP)+' '+(pick(MP2)||pick(MP2)||'Aini')+' binti '+pick(BAPA);
     if(x<.9)return pick(CS)+' '+(j==='L'?pick(CL):pick(CP));return (j==='L'?pick(IL)+' a/l ':pick(IP)+' a/p ')+pick(IB)};
   const rs=Object.keys(RUMAH),cnt={},bib=k=>k+'-'+String(cnt[k]=(cnt[k]||0)+1).padStart(3,'0');
-  for(let t=1;t<=5;t++)for(const c of 'ABCDEFGHIJKLMNOPQ'){const n=35+Math.floor(rnd()*6);
-    for(let i=0;i<n;i++){const j=rnd()<.5?'L':'P';SAMPLE.push({id:bib(j+t),nama:nm(j).replace(/\s+/g,' '),kelas:t+c,rumah:rs[Math.floor(rnd()*4)],kat:j+t})}}}
-let studs=LS.get('mdr-smkrp-peserta4');if(!Array.isArray(studs))studs=SAMPLE;
+  for(let t=1;t<=5;t++)for(const c of ['Amanah','Bestari','Cemerlang']){const n=30+Math.floor(rnd()*6),g=Math.floor(rnd()*rs.length);
+    for(let i=0;i<n;i++){const j=rnd()<.5?'L':'P';SAMPLE.push({id:bib(j+t),nama:nm(j).replace(/\s+/g,' '),kelas:t+' '+c,rumah:rs[(i+g)%rs.length],kat:j+t})}}}
+// Telefon yang pernah guna versi 4 rumah: salin senarai sendiri ke kunci baharu dengan nama rumah baharu. Kunci lama tidak dipadam.
+const PSK='mdr-smkrp-peserta5',KEY='mdr-smkrp-v5';
+if(!LS.get('mdr-smkrp-5rumah')){const tk=x=>WARNA[x]||x,lama=LS.get('mdr-smkrp-peserta4');
+  if(Array.isArray(lama)&&!lama.some(x=>x.kelas==='5Q')){LS.set(PSK,lama.map(x=>({...x,rumah:tk(x.rumah)})));
+    const v=LS.get('mdr-smkrp-v4');if(v&&v.fin){if(Array.isArray(v.adj))v.adj=v.adj.map(x=>({...x,r:tk(x.r)}));LS.set(KEY,v)}
+    const n=LS.get('mdr-smkrp-notif');if(Array.isArray(n))LS.set('mdr-smkrp-notif',n.map(x=>({...x,r:tk(x.r),s:x.s?{...x.s,rumah:tk(x.s.rumah)}:x.s})))}
+  else LS.set('mdr-smkrp-notif',[]);
+  const id=LS.get('mdr-smkrp-rmk');if(id)LS.set('mdr-smkrp-rmk',Object.fromEntries(Object.entries(id).map(([k,x])=>[tk(k),x])));
+  const rk=LS.get('mdr-smkrp-rk');if(rk)LS.set('mdr-smkrp-rk',tk(rk));LS.set('mdr-smkrp-5rumah',1)}
+let studs=LS.get(PSK);if(!Array.isArray(studs))studs=SAMPLE;
 let byId={};const reindex=()=>{byId=Object.fromEntries(studs.map(s=>[s.id,s]))};reindex();
 
 /* ---------- Masa server ---------- */
@@ -695,7 +705,6 @@ const NK='mdr-smkrp-notif';const getN=()=>{const n=LS.get(NK);return Array.isArr
 function notify(o){const n=getN();n.unshift({...o,t:now(),by:typeof nama==='string'?nama:'',read:false});if(n.length>300)n.length=300;LS.set(NK,n)}
 function logA(a,d){audit.unshift({t:now(),w:role?who():'-',a,d:d||''});if(audit.length>3000)audit.length=3000;LS.set(AK,audit)}
 
-const KEY='mdr-smkrp-v4';
 let st=LS.get(KEY);if(!st||!st.fin)st={starts:{},fin:{},log:[]};
 st.by??={};st.sb??={};st.dq??={};st.adj??=[];
 const save=()=>LS.set(KEY,st);
@@ -1062,7 +1071,7 @@ $('#rAdd').onclick=rAdd;
 const bibHTML=s=>`<div class="bib" style="--rc:${RUMAH[s.rumah]}"><div class="top"><span>MERENTAS DESA SMKRP</span><span>${esc(KAT[s.kat].n)}</span></div>
   <div class="mid"><div class="qr">${qrSvg('SMKRP-'+s.id)}</div><div><div class="kt">${s.kat}</div><div class="no">${esc(s.id.split('-')[1]||s.id)}</div><div class="nmb">${esc(s.nama)}</div><div class="kl">${esc(s.kelas)} · ${esc(s.id)}</div></div></div>
   <div class="bot">RUMAH ${esc(String(s.rumah).toUpperCase())}</div></div>`;
-const RHEX={Merah:'#D64545',Biru:'#2F6FDB',Hijau:'#2E9E62',Kuning:'#E0A400'};
+const RHEX={Syahbandar:'#7B3FB5',Panglima:'#E0A400',Laksamana:'#2E9E62',Temenggung:'#D64545',Bendahara:'#2F6FDB'};
 async function saveFile(name,blob){
   let d=null;try{if(window.claude&&window.claude.use)d=await window.claude.use('downloads')}catch(e){}
   if(d){try{await d.save({filename:name,data:blob});return true}catch(e){toast(e&&e.code==='declined'?'Simpanan dibatalkan.':'Fail tidak dapat disimpan di sini.');return false}}
@@ -1203,7 +1212,7 @@ $('#adjF').onsubmit=e=>{e.preventDefault();if(guard())return;const r=$('#adjR').
   st.adj.push({r,m,w,t:now()});save();logA('Pelarasan mata',`${r} ${m>0?'+':''}${m} · ${w}`);$('#adjM').value='';$('#adjW').value='';renderA();toast('Pelarasan disimpan')};
 // Murid
 function ownStuds(){if(studs===SAMPLE)studs=SAMPLE.map(x=>({...x}))}
-function saveStuds(){reindex();LS.set('mdr-smkrp-peserta4',studs)}
+function saveStuds(){reindex();LS.set(PSK,studs)}
 const nextBib=k=>{let mx=0;for(const s of studs)if(s.kat===k){const n=parseInt(s.id.split('-')[1],10);if(n>mx)mx=n}return k+'-'+String(mx+1).padStart(3,'0')};
 function amSearch(){const q=($('#amQ').value||'').trim().toLowerCase(),box=$('#amRes');
   if(q.length<2){box.innerHTML='<div class="empty">Taip sekurang-kurangnya 2 huruf untuk cari murid.</div>';return}
@@ -1255,7 +1264,7 @@ function renderNoti(){const n=getN(),box=$('#notiBox');if(!n.length){box.hidden=
     else if(x.a==='buang'){if(byId[s.id])return toast('No. bib '+s.id+' sudah digunakan.');studs.push({...s})}
     else{if(st.fin[s.id])return toast(s.nama+' sudah direkod tamat. Batal rekod dahulu.');studs=studs.filter(y=>y.id!==s.id)}
     saveStuds();setSt(i,'tolak');logA('Murid',`tolak ${x.a} ${s.id} ${s.nama} (${x.a==='buang'?'murid dipulihkan':'murid dibuang semula'})`);renderA();toast(x.a==='buang'?s.nama+' dipulihkan':x.a==='pukal'?x.n+' murid dibuang semula':'Tambahan '+s.nama+' dibatalkan')})}
-function renderA(){renderNoti();{const ks=LS.get('mdr-smkrp-rmk')||{};$('#rmkSum').textContent=Object.keys(ks).length+'/4 rumah ditetapkan';
+function renderA(){renderNoti();{const ks=LS.get('mdr-smkrp-rmk')||{};$('#rmkSum').textContent=Object.keys(ks).length+'/'+Object.keys(RUMAH).length+' rumah ditetapkan';
   if(!$('#rmkIn').childElementCount)$('#rmkIn').innerHTML=Object.keys(RUMAH).map(r=>`<label class="f"><span><span class="dot" style="background:${RUMAH[r]}"></span> Rumah ${r}</span><input id="rmk-${r}" inputmode="numeric" maxlength="6" autocomplete="off"></label>`).join('');
   Object.keys(RUMAH).forEach(r=>{$('#rmk-'+r).value='';$('#rmk-'+r).placeholder=ks[r]?'Sudah ditetapkan':'6 nombor'})}renderLog();{const v=pubR();$('#pubSum').textContent=v?'Rumah sukan: didedahkan':'Rumah sukan: disorok';$('#pubBtn').textContent=v?'Sorok semula kedudukan rumah':'Dedahkan kedudukan rumah kepada pelawat';$('#pubBtn').className=v?'btn':'btn p'}{const ib=LS.get('mdr-smkrp-ib');$('#ibSum').textContent=ib?'Sudah ditetapkan':'Belum ditetapkan';$('#ibPw').placeholder=ib?'Taip kod baharu untuk tukar':''}
   const a=getUs();$('#aId').value=a?a.id:'';$('#aPw').value='';$('#aPw').placeholder=a?'Biar kosong jika tidak tukar':'';
@@ -1283,9 +1292,9 @@ $('#cfgF').onsubmit=e=>{e.preventDefault();if(guard())return;
   if(!top.length||!(had>0)||!(sumb>=0))return toast('Semak semula nombor tetapan.');
   cfg={top,had,sumb};LS.set('mdr-smkrp-cfg2',cfg);logA('Tetapan',`mata ${top.join('/')} · had ${had} min · sumbangan ${sumb}`);renderA();toast('Tetapan disimpan')};
 function setStuds(list,msg){if(guard())return;const go=()=>{studs=list;reindex();st={starts:{},fin:{},log:[],by:{},sb:{},dq:{},adj:[]};save();logA('Peserta',list.length+' murid'+(list===SAMPLE?' (data contoh)':''));
-    list===SAMPLE?LS.del('mdr-smkrp-peserta4'):LS.set('mdr-smkrp-peserta4',list);renderA();toast(msg)};
+    list===SAMPLE?LS.del(PSK):LS.set(PSK,list);renderA();toast(msg)};
   Object.keys(st.starts).length?confirmBox('Ganti senarai peserta?','Semua rekod masa sedia ada akan dipadam supaya tidak bercampur.','Ganti dan padam',go,true):go()}
-$('#impBtn').onclick=()=>{const rk2=Object.fromEntries(Object.keys(RUMAH).map(x=>[x.toLowerCase(),x]));const out=[],bad=[],seen=new Set();
+$('#impBtn').onclick=()=>{const rk2=Object.fromEntries([...Object.keys(RUMAH).map(x=>[x,x]),...Object.entries(WARNA)].map(([a,b])=>[a.toLowerCase(),b]));const out=[],bad=[],seen=new Set();
   $('#imp').value.split(/\r?\n/).forEach((ln,i)=>{if(!ln.trim())return;const c=ln.split(/\t|,/).map(x=>x.trim());
     const id=(c[0]||'').toUpperCase(),rm=rk2[(c[3]||'').replace(/^rumah\s+/i,'').toLowerCase()],kt=(c[4]||'').toUpperCase();
     if(!id||!c[1]||!rm||!KAT[kt]){if(!/^bib$/i.test(c[0]))bad.push(i+1);return}
